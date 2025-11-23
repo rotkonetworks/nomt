@@ -206,27 +206,33 @@ pub struct BranchNodeView<'a> {
 }
 
 impl<'a> BranchNodeView<'a> {
+    #[inline]
     pub fn from_slice(slice: &'a [u8]) -> Self {
         assert_eq!(slice.len(), BRANCH_NODE_SIZE);
         BranchNodeView { inner: slice }
     }
 
+    #[inline]
     pub fn bbn_pn(&self) -> u32 {
         u32::from_le_bytes(self.inner[0..4].try_into().unwrap())
     }
 
+    #[inline]
     pub fn n(&self) -> u16 {
         u16::from_le_bytes(self.inner[4..6].try_into().unwrap())
     }
 
+    #[inline]
     pub fn prefix_compressed(&self) -> u16 {
         u16::from_le_bytes(self.inner[6..8].try_into().unwrap())
     }
 
+    #[inline]
     pub fn prefix_len(&self) -> u16 {
         u16::from_le_bytes(self.inner[8..10].try_into().unwrap())
     }
 
+    #[inline]
     pub fn cell(&self, i: usize) -> usize {
         let cell_offset = BRANCH_NODE_HEADER_SIZE + (i * 2);
         u16::from_le_bytes(self.inner[cell_offset..][..2].try_into().unwrap()) as usize
@@ -288,10 +294,12 @@ impl<'a> BranchNodeView<'a> {
         bit_offset_end - bit_offset_start
     }
 
+    #[inline]
     pub fn raw_separator(&self, i: usize) -> RawSeparator<'a> {
         self.raw_separators(i, i + 1)
     }
 
+    #[inline]
     pub fn raw_separators(&self, from: usize, to: usize) -> RawSeparators<'a> {
         let RawSeparatorsData {
             start,
@@ -303,11 +311,13 @@ impl<'a> BranchNodeView<'a> {
         (&self.inner[start..start + byte_len], bit_start, bit_len)
     }
 
+    #[inline]
     pub fn prefix(&self) -> &'a BitSlice<u8, Msb0> {
         let start = BRANCH_NODE_HEADER_SIZE + self.n() as usize * 2;
         &self.inner[start..].view_bits()[..self.prefix_len() as usize]
     }
 
+    #[inline]
     pub fn raw_prefix(&self) -> RawPrefix<'a> {
         let bit_len = self.prefix_len() as usize;
 
@@ -317,6 +327,7 @@ impl<'a> BranchNodeView<'a> {
         (&self.inner[start..end], bit_len)
     }
 
+    #[inline]
     pub fn node_pointer(&self, i: usize) -> u32 {
         let offset = BRANCH_NODE_SIZE - (self.n() as usize - i) * 4;
         u32::from_le_bytes(self.inner[offset..offset + 4].try_into().unwrap())
