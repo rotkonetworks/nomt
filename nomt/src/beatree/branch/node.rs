@@ -408,6 +408,7 @@ pub fn compressed_separator_range_size(
 }
 
 // Extract the key at a given index from a BranchNode, taking into account prefix compression.
+#[inline]
 pub fn get_key(node: &BranchNode, index: usize) -> Key {
     let prefix = if index < node.prefix_compressed() as usize {
         Some(node.raw_prefix())

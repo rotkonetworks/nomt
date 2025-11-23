@@ -117,6 +117,7 @@ pub fn search_branch(branch: &BranchNode, key: Key) -> Option<(usize, PageNumber
 // Accept a field to override the starting point of the binary search.
 // It returns true and the index of the specified key,
 // or false and the index containing the first key greater than the specified one.
+#[inline]
 pub fn find_key_pos(branch: &BranchNode, key: &Key, low: Option<usize>) -> (bool, usize) {
     let prefix = branch.prefix();
     let n = branch.n() as usize;

@@ -64,6 +64,7 @@ pub fn separator_len(key: &Key) -> usize {
 
 // Reconstruct a key starting from a prefix and a misaligned separator.
 // Note: bit offsets starts from 0 going to 7, and the most significant bit is the one with index 0
+#[inline]
 pub fn reconstruct_key(maybe_prefix: Option<RawPrefix>, separator: RawSeparators) -> Key {
     let mut key = [0u8; 32];
 
@@ -130,6 +131,7 @@ fn last_chunk_mask(bit_start: usize, bit_len: usize, n_chunks: usize) -> u64 {
 /// all the source bits.
 ///
 /// All the bits in `destination` not involved in the copy will be left unchanged.
+#[inline]
 pub fn bitwise_memcpy(
     destination: &mut [u8],
     destination_bit_start: usize,
