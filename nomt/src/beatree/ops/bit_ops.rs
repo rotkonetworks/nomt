@@ -21,36 +21,45 @@ pub fn separate(a: &Key, b: &Key) -> Key {
     separator
 }
 
+/// find the length of the common prefix between two keys in bits
+#[inline]
 pub fn prefix_len(key_a: &Key, key_b: &Key) -> usize {
-    let mut bit_len = 0;
-    'byte_loop: for byte in 0..32 {
-        for bit in 0..8 {
-            let mask = 1 << (7 - bit);
-            if (key_a[byte] & mask) != (key_b[byte] & mask) {
-                break 'byte_loop;
-            }
-            bit_len += 1;
+    // find first differing byte
+    let mut first_diff = 32;
+    for i in 0..32 {
+        if key_a[i] != key_b[i] {
+            first_diff = i;
+            break;
         }
     }
-    bit_len
+
+    if first_diff == 32 {
+        return 256;
+    }
+
+    let diff_byte = key_a[first_diff] ^ key_b[first_diff];
+    first_diff * 8 + diff_byte.leading_zeros() as usize
 }
 
+/// find the length of the separator (256 - trailing zero bits)
+#[inline]
 pub fn separator_len(key: &Key) -> usize {
     if key == &[0u8; 32] {
         return 1;
     }
-    let mut trailing_zeros = 0;
-    'byte_offset: for byte in (0..32).rev() {
-        for bit in (0..8).rev() {
-            let mask = 1 << (7 - bit);
-            if (key[byte] & mask) == mask {
-                break 'byte_offset;
-            }
-            trailing_zeros += 1;
+
+    // find last non-zero byte
+    let mut last_nonzero = 0;
+    for i in (0..32).rev() {
+        if key[i] != 0 {
+            last_nonzero = i;
+            break;
         }
     }
 
-    256 - trailing_zeros
+    let byte_val = key[last_nonzero];
+    let trailing = byte_val.trailing_zeros() as usize;
+    (last_nonzero + 1) * 8 - trailing
 }
 
 // Reconstruct a key starting from a prefix and a misaligned separator.
