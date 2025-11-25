@@ -59,6 +59,12 @@ pub fn build(
     distribution: StateItemDistribution,
 ) -> Vec<RwWorkload> {
     let thread_workload_size = workload_size / threads as u64;
+
+    assert!(
+        db_size > 0,
+        "workload-capacity (-c) must be specified. use -c <n> where n is the power of 2 exponent (e.g., -c 20 for 2^20 items)"
+    );
+
     let db_step = db_size / threads as u64;
 
     (0..threads)

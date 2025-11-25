@@ -72,6 +72,12 @@ pub fn build(
     distribution: StateItemDistribution,
 ) -> Vec<TransferWorkload> {
     let thread_workload_size = workload_size / threads as u64;
+
+    assert!(
+        num_accounts > 0,
+        "workload-capacity (-c) must be specified. use -c <n> where n is the power of 2 exponent (e.g., -c 20 for 2^20 accounts)"
+    );
+
     let num_accounts_step = num_accounts / threads as u64;
 
     (0..threads)
